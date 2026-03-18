@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DuneTech — دون تك</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sand-100: #FAF3E8;
+            --sand-200: #F0E4CC;
+            --sand-300: #D4B896;
+            --sand-400: #B8935F;
+            --gold: #D4A017;
+            --gold-light: #F5D060;
+            --dune-dark: #1A150D;
+            --dune-deep: #0F0C07;
+            --dune-card: rgba(212,160,23,0.04);
+            --dune-border: rgba(212,160,23,0.12);
+            --text-primary: #E8DFD0;
+            --text-dim: #9A8E7A;
+            --text-dark: #5A5040;
+            --accent-green: #50C878;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--dune-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .ar { font-family: 'Tajawal', sans-serif; }
+        .en { font-family: 'Outfit', sans-serif; }
+
+        body.lang-ar { direction: rtl; }
+        body.lang-en { direction: ltr; }
+
+        body.lang-ar .en-only { display: none; }
+        body.lang-en .ar-only { display: none; }
+        body.lang-ar .ar-only { display: block; }
+        body.lang-en .en-only { display: block; }
+
+        /* BG Effects */
+        .bg-grain {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 0;
+        }
+        .bg-glow {
+            position: fixed; top: -20%; left: 50%; transform: translateX(-50%);
+            width: 800px; height: 800px;
+            background: radial-gradient(ellipse, rgba(212,160,23,0.06) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Lang Toggle */
+        .lang-toggle {
+            position: fixed; top: 20px; left: 20px;
+            z-index: 100;
+            background: rgba(212,160,23,0.1);
+            border: 1px solid var(--dune-border);
+            border-radius: 30px;
+            padding: 6px;
+            display: flex; gap: 4px;
+            backdrop-filter: blur(12px);
+        }
+        .lang-btn {
+            padding: 6px 16px;
+            border: none; border-radius: 24px;
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 13px; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .lang-btn.active {
+            background: var(--gold);
+            color: var(--dune-deep);
+        }
+
+        /* Nav */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 90;
+            padding: 16px 40px;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(16px);
+            background: rgba(15,12,7,0.8);
+            border-bottom: 1px solid var(--dune-border);
+        }
+        .nav-links {
+            display: flex; gap: 32px; list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            transition: color 0.3s;
+            letter-spacing: 0.3px;
+        }
+        .nav-links a:hover { color: var(--gold-light); }
+
+        /* Sections */
+        section {
+            position: relative; z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center;
+            padding-top: 80px;
+        }
+        .hero-logo {
+            width: 80px; height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; font-weight: 900;
+            color: var(--dune-deep);
+            margin-bottom: 28px;
+            box-shadow: 0 8px 40px rgba(212,160,23,0.25);
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--sand-400));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 18px;
+            color: var(--text-dim);
+            max-width: 500px;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+        .hero-cta {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--dune-deep);
+            text-decoration: none;
+            border-radius: 14px;
+            font-weight: 700; font-size: 16px;
+            box-shadow: 0 6px 30px rgba(212,160,23,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .hero-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(212,160,23,0.4);
+        }
+
+        /* Section Headers */
+        .section-title {
+            font-size: 32px; font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--gold-light);
+        }
+        .section-sub {
+            font-size: 16px; color: var(--text-dim);
+            margin-bottom: 40px; line-height: 1.7;
+        }
+
+        /* App Section */
+        #app { padding: 100px 24px; }
+        .app-card {
+            background: var(--dune-card);
+            border: 1px solid var(--dune-border);
+            border-radius: 24px;
+            padding: 48px;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        .app-icon {
+            width: 100px; height: 100px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 30px rgba(212,160,23,0.2);
+        }
+        .app-info h3 {
+            font-size: 24px; font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        .app-info p {
+            font-size: 15px; color: var(--text-dim);
+            line-height: 1.7; margin-bottom: 20px;
+        }
+        .store-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600; font-size: 14px;
+            transition: all 0.2s;
+        }
+        .store-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--gold);
+        }
+        .store-btn svg {
+            width: 20px; height: 20px;
+        }
+
+        /* About */
+        #about { padding: 80px 24px; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: var(--dune-card);
+            border: 1px solid var(--dune-border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+        .feature-card:hover {
+            border-color: rgba(212,160,23,0.3);
+            transform: translateY(-4px);
+        }
+        .feature-icon {
+            font-size: 28px; margin-bottom: 14px;
+        }
+        .feature-card h4 {
+            font-size: 16px; font-weight: 700;
+            margin-bottom: 8px; color: var(--text-primary);
+        }
+        .feature-card p {
+            font-size: 13px; color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        /* Privacy */
+        #privacy { padding: 80px 24px; }
+        .privacy-content {
+            background: var(--dune-card);
+            border: 1px solid var(--dune-border);
+            border-radius: 20px;
+            padding: 40px;
+        }
+        .privacy-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(80,200,120,0.08);
+            border: 1px solid rgba(80,200,120,0.2);
+            border-radius: 10px;
+            padding: 10px 18px;
+            margin-bottom: 24px;
+            color: var(--accent-green);
+            font-weight: 600; font-size: 14px;
+        }
+        .privacy-content h3 {
+            font-size: 18px; font-weight: 700;
+            margin: 24px 0 10px; color: var(--gold-light);
+        }
+        .privacy-content h3:first-of-type { margin-top: 0; }
+        .privacy-content p {
+            font-size: 14px; color: var(--text-dim);
+            line-height: 1.7; margin-bottom: 10px;
+        }
+
+        /* Contact */
+        #contact { padding: 80px 24px 100px; }
+        .contact-card {
+            background: var(--dune-card);
+            border: 1px solid var(--dune-border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+        .contact-emoji { font-size: 48px; margin-bottom: 16px; }
+        .contact-card p {
+            font-size: 15px; color: var(--text-dim);
+            line-height: 1.7; margin-bottom: 24px;
+        }
+        .contact-email {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px;
+            background: rgba(212,160,23,0.08);
+            border: 1px solid rgba(212,160,23,0.2);
+            border-radius: 12px;
+            color: var(--gold-light);
+            text-decoration: none;
+            font-weight: 700; font-size: 16px;
+            transition: all 0.2s;
+        }
+        .contact-email:hover {
+            background: rgba(212,160,23,0.15);
+        }
+
+        /* Footer */
+        footer {
+            position: relative; z-index: 1;
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid var(--dune-border);
+            color: var(--text-dark);
+            font-size: 13px;
+        }
+
+        /* Animations */
+        .fade-up {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s, transform 0.7s;
+        }
+        .fade-up.visible {
+            opacity: 1; transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            nav { padding: 12px 16px; }
+            .nav-links { gap: 16px; }
+            .nav-links a { font-size: 12px; }
+            .app-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 32px 24px;
+            }
+            .privacy-content, .contact-card { padding: 28px 20px; }
+            .lang-toggle { top: auto; bottom: 20px; left: 50%; transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body class="lang-ar ar">
+
+    <div class="bg-grain"></div>
+    <div class="bg-glow"></div>
+
+    <!-- Language Toggle -->
+    <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('ar')">عربي</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+
+    <!-- Nav -->
+    <nav>
+        <ul class="nav-links">
+            <li class="ar-only"><a href="#about">من نحن</a></li>
+            <li class="ar-only"><a href="#app">التطبيق</a></li>
+            <li class="ar-only"><a href="#privacy">الخصوصية</a></li>
+            <li class="ar-only"><a href="#contact">تواصل</a></li>
+
+            <li class="en-only"><a href="#about">About</a></li>
+            <li class="en-only"><a href="#app">App</a></li>
+            <li class="en-only"><a href="#privacy">Privacy</a></li>
+            <li class="en-only"><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-logo">D</div>
+        <h1>
+            <span class="ar-only"><span>DuneTech</span></span>
+            <span class="en-only"><span>DuneTech</span></span>
+        </h1>
+        <p class="ar-only ar">نصنع تطبيقات ذكية وبسيطة تخدمك في حياتك اليومية</p>
+        <p class="en-only en">We build smart, simple apps that serve your everyday life</p>
+        <a href="#app" class="hero-cta ar">
+            <span class="ar-only">اكتشف تطبيقاتنا ↓</span>
+            <span class="en-only en">Explore Our Apps ↓</span>
+        </a>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="fade-up">
+        <div class="ar-only ar">
+            <h2 class="section-title">من نحن</h2>
+            <p class="section-sub">DuneTech مؤسسة تقنية سعودية متخصصة في تطوير تطبيقات الجوال. نؤمن بأن التكنولوجيا لازم تكون بسيطة ومفيدة للجميع.</p>
+        </div>
+        <div class="en-only en">
+            <h2 class="section-title">About Us</h2>
+            <p class="section-sub">DuneTech is a Saudi tech company specializing in mobile app development. We believe technology should be simple and useful for everyone.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-up">
+                <div class="feature-icon">📱</div>
+                <h4 class="ar-only ar">تطبيقات ذكية</h4>
+                <h4 class="en-only en">Smart Apps</h4>
+                <p class="ar-only ar">نصمم تطبيقات سهلة الاستخدام تحل مشاكل حقيقية بأبسط طريقة ممكنة</p>
+                <p class="en-only en">We design easy-to-use apps that solve real problems in the simplest way possible</p>
+            </div>
+            <div class="feature-card fade-up">
+                <div class="feature-icon">🔒</div>
+                <h4 class="ar-only ar">خصوصيتك أولاً</h4>
+                <h4 class="en-only en">Privacy First</h4>
+                <p class="ar-only ar">تطبيقاتنا تعمل بدون إنترنت وبدون جمع أي بيانات شخصية — خصوصيتك مهمة</p>
+                <p class="en-only en">Our apps work offline and collect zero personal data — your privacy matters</p>
+            </div>
+            <div class="feature-card fade-up">
+                <div class="feature-icon">🚀</div>
+                <h4 class="ar-only ar">تحديثات مستمرة</h4>
+                <h4 class="en-only en">Continuous Updates</h4>
+                <p class="ar-only ar">نطوّر ونحسّن تطبيقاتنا باستمرار بناءً على ملاحظات المستخدمين</p>
+                <p class="en-only en">We continuously improve our apps based on user feedback</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- App -->
+    <section id="app" class="fade-up">
+        <div class="ar-only ar">
+            <h2 class="section-title">تطبيقاتنا</h2>
+            <p class="section-sub">تطبيقات مصممة بعناية لتجربة استخدام ممتازة</p>
+        </div>
+        <div class="en-only en">
+            <h2 class="section-title">Our Apps</h2>
+            <p class="section-sub">Carefully crafted apps for an excellent user experience</p>
+        </div>
+        <div class="app-card">
+            <div class="app-icon">🪙</div>
+            <div class="app-info">
+                <h3 class="ar-only ar">حاسبة المليون</h3>
+                <h3 class="en-only en">Million Calculator</h3>
+                <p class="ar-only ar">تطبيق بسيط وأنيق لتتبع رصيد اللاعبين أثناء اللعب. أضف لاعبين، زوّد وانقص أرصدتهم، وتابع سجل العمليات — كل شي محفوظ محلياً على جهازك.</p>
+                <p class="en-only en">A simple and elegant app to track player balances during games. Add players, increase or decrease their balances, and track the transaction history — everything is saved locally on your device.</p>
+                <a href="#" class="store-btn">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3,20.5V3.5C3,2.91 3.34,2.39 3.84,2.15L13.69,12L3.84,21.85C3.34,21.61 3,21.09 3,20.5M16.81,15.12L6.05,21.34L14.54,12.85L16.81,15.12M20.16,10.81C20.5,11.08 20.75,11.5 20.75,12C20.75,12.5 20.53,12.9 20.18,13.18L17.89,14.5L15.39,12L17.89,9.5L20.16,10.81M6.05,2.66L16.81,8.88L14.54,11.15L6.05,2.66Z"/></svg>
+                    <span class="ar-only ar">حمّل من Google Play</span>
+                    <span class="en-only en">Get it on Google Play</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy -->
+    <section id="privacy" class="fade-up">
+        <div class="ar-only ar">
+            <h2 class="section-title">سياسة الخصوصية</h2>
+            <p class="section-sub">آخر تحديث: مارس ٢٠٢٦</p>
+        </div>
+        <div class="en-only en">
+            <h2 class="section-title">Privacy Policy</h2>
+            <p class="section-sub">Last updated: March 2026</p>
+        </div>
+        <div class="privacy-content">
+            <div class="privacy-badge">
+                <span class="ar-only ar">🔒 تطبيقاتنا لا تجمع أي بيانات شخصية</span>
+                <span class="en-only en">🔒 Our apps collect zero personal data</span>
+            </div>
+
+            <!-- Arabic Privacy -->
+            <div class="ar-only ar">
+                <h3>البيانات التي نجمعها</h3>
+                <p>تطبيقات DuneTech لا تجمع أي بيانات شخصية على الإطلاق. تعمل بالكامل بدون اتصال بالإنترنت ولا تتطلب أي صلاحيات خاصة من جهازك.</p>
+
+                <h3>تخزين البيانات</h3>
+                <p>جميع البيانات تُحفظ محلياً فقط على جهازك. لا يتم إرسالها أو مشاركتها مع أي جهة خارجية. حذف التطبيق يؤدي إلى حذف جميع البيانات المحفوظة.</p>
+
+                <h3>مشاركة البيانات</h3>
+                <p>لا نشارك أي بيانات مع أطراف ثالثة. لا توجد إعلانات ولا أدوات تحليل ولا خدمات تتبع في تطبيقاتنا.</p>
+
+                <h3>صلاحيات الجهاز</h3>
+                <p>تطبيقاتنا لا تطلب أي صلاحيات: لا كاميرا، لا ميكروفون، لا موقع جغرافي، لا جهات اتصال، ولا اتصال بالإنترنت.</p>
+
+                <h3>خصوصية الأطفال</h3>
+                <p>تطبيقاتنا آمنة لجميع الفئات العمرية. لا نجمع أي معلومات من الأطفال أو غيرهم.</p>
+
+                <h3>التغييرات</h3>
+                <p>قد نحدّث سياسة الخصوصية من وقت لآخر. سيتم نشر أي تغييرات على هذه الصفحة.</p>
+            </div>
+
+            <!-- English Privacy -->
+            <div class="en-only en">
+                <h3>Data We Collect</h3>
+                <p>DuneTech apps collect absolutely no personal data. They work entirely offline and require no special permissions from your device.</p>
+
+                <h3>Data Storage</h3>
+                <p>All data is stored locally on your device only. Nothing is sent to or shared with any external party. Uninstalling the app deletes all stored data.</p>
+
+                <h3>Data Sharing</h3>
+                <p>We do not share any data with third parties. There are no ads, no analytics tools, and no tracking services in our apps.</p>
+
+                <h3>Device Permissions</h3>
+                <p>Our apps request no permissions: no camera, no microphone, no location, no contacts, and no internet access.</p>
+
+                <h3>Children's Privacy</h3>
+                <p>Our apps are safe for all age groups. We do not collect any information from children or anyone else.</p>
+
+                <h3>Changes</h3>
+                <p>We may update this privacy policy from time to time. Any changes will be posted on this page.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="fade-up">
+        <div class="ar-only ar">
+            <h2 class="section-title">تواصل معنا</h2>
+            <p class="section-sub">عندك سؤال أو اقتراح؟ نحب نسمع منك</p>
+        </div>
+        <div class="en-only en">
+            <h2 class="section-title">Contact Us</h2>
+            <p class="section-sub">Have a question or suggestion? We'd love to hear from you</p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-emoji">✉️</div>
+            <p class="ar-only ar">للاستفسارات والدعم الفني، تواصل معنا عبر البريد الإلكتروني</p>
+            <p class="en-only en">For inquiries and technical support, reach us via email</p>
+            <a href="mailto:witcherxzr@hotmail.com" class="contact-email">witcherxzr@hotmail.com</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p class="ar-only ar">© ٢٠٢٦ DuneTech. جميع الحقوق محفوظة.</p>
+        <p class="en-only en">© 2026 DuneTech. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Language Toggle
+        function setLang(lang) {
+            document.body.className = lang === 'ar' ? 'lang-ar ar' : 'lang-en en';
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Scroll Animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
